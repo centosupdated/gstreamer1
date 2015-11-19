@@ -5,8 +5,8 @@
 %global         _gobject_introspection  1.31.1
 
 Name:           gstreamer1
-Version:        1.0.7
-Release:        4%{?dist}
+Version:        1.4.5
+Release:        1%{?dist}
 Summary:        GStreamer streaming media framework runtime
 
 License:        LGPLv2+
@@ -14,7 +14,6 @@ URL:            http://gstreamer.freedesktop.org/
 Source0:        http://gstreamer.freedesktop.org/src/gstreamer/gstreamer-%{version}.tar.xz
 ## For GStreamer RPM provides
 Patch0:         gstreamer-inspect-rpm-format.patch
-Patch1:         0001-pluginloader-check-read-write-before-closed.patch
 Source1:        gstreamer1.prov
 Source2:        gstreamer1.attr
 
@@ -83,7 +82,6 @@ GStreamer streaming media framework.
 %prep
 %setup -q -n gstreamer-%{version}
 %patch0 -p1 -b .rpm-provides
-%patch1 -p1 -b .scanner-fix
 
 
 %build
@@ -196,6 +194,11 @@ install -m0644 -D %{SOURCE2} $RPM_BUILD_ROOT%{_rpmconfigdir}/fileattrs/gstreamer
 
 
 %changelog
+* Wed Jan 28 2015 Bastien Nocera <bnocera@redhat.com> 1.4.5-1
+- Update to 1.4.5
+- Add patch to gst-inspect to generate RPM provides
+- Resolves: #1174394
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.0.7-4
 - Mass rebuild 2014-01-24
 
