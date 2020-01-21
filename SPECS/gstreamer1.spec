@@ -9,8 +9,8 @@
 %global         _gobject_introspection  1.31.1
 
 Name:           gstreamer1
-Version:        1.14.0
-Release:        3%{?gitcommit:.git%{shortcommit}}%{?dist}
+Version:        1.16.1
+Release:        2%{?gitcommit:.git%{shortcommit}}%{?dist}
 Summary:        GStreamer streaming media framework runtime
 
 License:        LGPLv2+
@@ -24,7 +24,6 @@ Source0:        http://gstreamer.freedesktop.org/src/gstreamer/gstreamer-%{versi
 %endif
 ## For GStreamer RPM provides
 Patch0:         gstreamer-inspect-rpm-format.patch
-Patch1:         0001-avoid-compilation-errors-with-newer-glib.patch
 Source1:        gstreamer1.prov
 Source2:        gstreamer1.attr
 
@@ -38,13 +37,14 @@ BuildRequires:  check-devel
 BuildRequires:  gtk-doc >= 1.3
 BuildRequires:  gettext
 BuildRequires:  pkgconfig
+BuildRequires:  libcap-devel
 
 # ./autogen.sh deps
 BuildRequires:  automake gettext-devel libtool
 BuildRequires:  chrpath
 
 ### documentation requirements
-BuildRequires:  python3-devel
+BuildRequires:  python3
 BuildRequires:  openjade
 BuildRequires:  texlive-jadetex
 BuildRequires:  libxslt
@@ -61,7 +61,7 @@ GStreamer is a streaming media framework, based on graphs of filters which
 operate on media data. Applications using this library can do anything
 from real-time sound processing to playing videos, and just about anything
 else media-related.  Its plugin-based architecture means that new data
-types or processing capabilities can be added simply by installing new 
+types or processing capabilities can be added simply by installing new
 plugins.
 
 
@@ -92,7 +92,6 @@ GStreamer streaming media framework.
 %prep
 %setup -q -n gstreamer-%{version}
 %patch0 -p1 -b .rpm-provides
-%patch1 -p1 -b .0001
 
 %build
 NOCONFIGURE=1 \
@@ -105,7 +104,9 @@ NOCONFIGURE=1 \
   --enable-debug \
   --disable-fatal-warnings \
   --disable-silent-rules \
-  --disable-tests --disable-examples
+  --disable-tests --disable-examples \
+  --with-ptp-helper-permissions=capabilities
+
 
 %make_build V=1
 
@@ -189,6 +190,8 @@ install -m0644 -D %{SOURCE2} $RPM_BUILD_ROOT%{_rpmconfigdir}/fileattrs/gstreamer
 %{_datadir}/gir-1.0/GstNet-%{majorminor}.gir
 
 %{_datadir}/aclocal/gst-element-check-%{majorminor}.m4
+%{_datadir}/gstreamer-%{majorminor}/gdb/
+%{_datadir}/gdb/auto-load/
 
 %{_libdir}/pkgconfig/gstreamer-%{majorminor}.pc
 %{_libdir}/pkgconfig/gstreamer-base-%{majorminor}.pc
@@ -203,6 +206,16 @@ install -m0644 -D %{SOURCE2} $RPM_BUILD_ROOT%{_rpmconfigdir}/fileattrs/gstreamer
 
 
 %changelog
+* Mon Nov 18 2019 Tomas Pelka <tpelka@redhat.com> - 1.16.1-2
+- Update to 1.16.2 for correctly pick up for side gating
+- Resolves: rhbz#1756299
+
+
+* Tue Nov 12 2019 Wim Taymans <wtaymans@redhat.com> - 1.16.1-1
+- Update to 1.16.1
+- Enable libcap for the ptp helper permissions
+- Resolves: rhbz#1756299
+
 * Fri Jun 29 2018 Charalampos Stratakis <cstratak@redhat.com> - 1.14.0-3
 - Use python3 for docs generation
 
